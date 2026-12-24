@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH MCP",
+    "description": "Loads MCP servers globally on the Host or per Agent. Agent-scoped stdio servers default their working directory to the Agent workspace."
+  }
+}

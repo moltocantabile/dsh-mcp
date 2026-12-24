@@ -1,0 +1,12 @@
+- insert:
+    - id: dsh-mcp
+      name: '@local/dsh-mcp'
+      config:
+        servers:
+          - serverName: codebase-memory-mcp
+            transport: stdio
+            command: /Users/colin/.local/bin/codebase-memory-mcp
+            args: []
+            scope: agent
+            startupTimeoutMs: 30000
+            failOnStartupError: true

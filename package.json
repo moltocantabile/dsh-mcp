@@ -1,0 +1,36 @@
+{
+  "name": "@local/dsh-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Configurable Host- or Agent-scoped MCP server loader for DeepSeek Harness.",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "test.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/schemastery": "~3.20.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH MCP",
+    "description": "在 Host 全局或每个 Agent 作用域加载 MCP server。Agent 级 stdio server 默认使用 Agent 工作目录作为 cwd。"
+  }
+}
