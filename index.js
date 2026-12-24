@@ -1,5 +1,6 @@
 import z from '@deepseek-ai/schemastery'
 import * as McpClient from '@deepseek-ai/dsh-mcp-client'
+import { registerConfigApi } from './api.js'
 
 export const name = 'dsh-mcp'
 export const inject = ['agents', 'workingDirectory']
@@ -24,6 +25,28 @@ export function resolveServerConfig(server, sessionCwd, index) {
     input.cwd = sessionCwd
   }
   return McpClient.Config(input, { path: ['servers', String(index)] })
+}
+
+/** Explain whether a complete server list is safe to hand to the Loader. */
+export function validateServers(servers) {
+  if (!Array.isArray(servers)) return 'servers 必须是数组'
+  const names = new Set()
+  for (const [index, server] of servers.entries()) {
+    if (server === null || typeof server !== 'object' || Array.isArray(server)) return `servers[${index}] 必须是对象`
+    if (typeof server.serverName !== 'string' || server.serverName.trim() === '') return `servers[${index}].serverName 不能为空`
+    if (names.has(server.serverName)) return `serverName 重复：${server.serverName}`
+    names.add(server.serverName)
+    if (server.scope !== undefined && server.scope !== 'host' && server.scope !== 'agent') {
+      return `servers[${index}].scope 只能是 host 或 agent`
+    }
+    if (server.enabled !== undefined && typeof server.enabled !== 'boolean') return `servers[${index}].enabled 必须是布尔值`
+    try {
+      resolveServerConfig(server, undefined, index)
+    } catch (error) {
+      return `servers[${index}]（${server.serverName}）无效：${error instanceof Error ? error.message : String(error)}`
+    }
+  }
+  return null
 }
 
 async function mount(ctx, ownerCtx, server, index, sessionCwd) {
@@ -77,6 +100,14 @@ export async function apply(ctx, config) {
   })
 
   ctx.on('agent/created', ({ agent, signal }) => mountAgent(agent, signal))
+
+  ctx.inject(['webServer', 'configEditor'], (scope) => {
+    scope.effect(() => registerConfigApi(scope, {
+      entryId: 'dsh-mcp',
+      getServers: () => config.servers,
+      validateServers,
+    }), 'dsh-mcp: settings API')
+  })
 
   for (const agent of ctx.agents.list()) await mountAgent(agent)
 }

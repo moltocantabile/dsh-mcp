@@ -2,6 +2,10 @@
 
 `@local/dsh-mcp` loads MCP servers either once on the Host or inside each DSH Agent scope. The mode is a per-server configuration choice, so one plugin can serve both global and workspace-sensitive servers.
 
+## Settings UI
+
+Open **Settings → MCP 服务器**, or the bundle page in **Plugins → @local/dsh-mcp**. The page lists every configured server and edits its name, enabled switch, scope, transport, stdio command/arguments/cwd/environment, HTTP URL/headers, timeouts, startup failure behavior, and tool loading mode. **Save and apply** writes the complete server list through ConfigEditor and lets the Loader reload the plugin with the new configuration.
+
 ## Configuration
 
 ```yaml

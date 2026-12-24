@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { apply, resolveServerConfig } from './index.js'
+import { apply, resolveServerConfig, validateServers } from './index.js'
 
 test('agent-scoped stdio defaults cwd to the agent workspace', () => {
   const config = resolveServerConfig({
@@ -34,6 +34,16 @@ test('preserves explicit cwd and rejects invalid scope', async () => {
   await assert.rejects(() => apply({}, { servers: [{ scope: 'wrong' }] }), /scope/)
 })
 
+test('validates the complete server list before a settings save', () => {
+  assert.equal(validateServers([
+    { serverName: 'one', transport: 'stdio', command: '/bin/echo', scope: 'host' },
+    { serverName: 'two', transport: 'streamable-http', url: 'http://localhost:3000/mcp', scope: 'agent' },
+  ]), null)
+  assert.match(validateServers([{ serverName: 'one', transport: 'stdio', command: '/bin/echo' }, { serverName: 'one', transport: 'stdio', command: '/bin/echo' }]), /重复/)
+  assert.match(validateServers([{ serverName: 'one', transport: 'stdio', command: '/bin/echo', scope: 'bad' }]), /scope/)
+  assert.match(validateServers([{ serverName: 'one', transport: 'stdio', scope: 'host' }]), /command/)
+})
+
 test('mounts host servers immediately and agent servers on creation', async () => {
   const handlers = new Map()
   const mounted = []
@@ -43,6 +53,7 @@ test('mounts host servers immediately and agent servers on creation', async () =
     plugin: async (_plugin, config) => { mounted.push(['host', config]) },
     on: (event, handler) => handlers.set(event, handler),
     effect: () => () => {},
+    inject: () => {},
     agents: { list: () => [] },
   }
   await apply(ctx, {
@@ -76,6 +87,7 @@ test('scans and mounts into already-live agents during plugin activation', async
     plugin: async () => {},
     on: () => {},
     effect: () => () => {},
+    inject: () => {},
     agents: { list: () => [existingAgent] },
   }
   await apply(ctx, {
