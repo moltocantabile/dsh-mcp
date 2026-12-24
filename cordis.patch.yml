@@ -10,3 +10,13 @@
             scope: agent
             startupTimeoutMs: 30000
             failOnStartupError: true
+          - serverName: codex_plus_collaboration
+            transport: stdio
+            command: /Applications/Codex++.app/Contents/MacOS/CodexPlusPlus
+            args:
+              - --codex-plus-agent-mcp
+              - --state-dir
+              - /Users/colin/.codex-session-delete
+            scope: host
+            startupTimeoutMs: 30000
+            failOnStartupError: true
